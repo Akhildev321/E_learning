@@ -15,6 +15,6 @@ An interactive and responsive **E-Learning platform** designed to help users imp
 - **Frontend:** HTML, CSS, JavaScript  
 - **UI Frameworks:** Bootstrap (if used)  
 - **Version Control:** Git, GitHub  
-
+- **Design:** Canva (for layout, theme, and UI mockup)
 
 

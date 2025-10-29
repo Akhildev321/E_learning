@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LinguaRise - English Learning App</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f8f9ff;
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%);
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        .progress-bar {
+            height: 8px;
+            border-radius: 4px;
+            background: #e2e8f0;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            border-radius: 4px;
+            background: linear-gradient(90deg, #6366F1 0%, #8B5CF6 100%);
+            transition: width 0.5s ease;
+        }
+        .badge {
+            position: relative;
+            overflow: hidden;
+        }
+        .badge::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.8) 50%, rgba(255,255,255,0) 100%);
+            transform: rotate(45deg);
+            animation: shine 3s infinite;
+        }
+        @keyframes shine {
+            0% { left: -100%; }
+            20% { left: 100%; }
+            100% { left: 100%; }
+        }
+        .floating {
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        .slide-in {
+            animation: slideIn 0.5s forwards;
+        }
+        @keyframes slideIn {
+            from { transform: translateX(-20px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        .word-tile {
+            transition: all 0.2s ease;
+        }
+        .word-tile:hover {
+            transform: scale(1.05);
+        }
+        .word-tile:active {
+            transform: scale(0.95);
+        }
+        .celebration {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .celebration.show {
+            opacity: 1;
+        }
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background-color: #f00;
+            border-radius: 50%;
+            animation: confetti-fall 3s ease-in-out forwards;
+        }
+        @keyframes confetti-fall {
+            0% { transform: translateY(-100vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+        .screen {
+            transition: all 0.3s ease;
+        }
+        .fade-in {
+            animation: fadeIn 0.3s forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .pb-24 {
+            padding-bottom: 6rem;
+        }
+    </style>
+</head>
+<body>
+    <div id="app" class="min-h-screen flex flex-col">
+        <header class="gradient-bg text-white p-4 shadow-lg">
+            <div class="container mx-auto flex justify-between items-center">
+                <div class="flex items-center space-x-2">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"></path>
+                    </svg>
+                    <h1 class="text-xl font-bold">LinguaRise</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="hidden md:flex items-center space-x-2">
+                        <div class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center">
+                            <span class="text-sm font-medium">7</span>
+                        </div>
+                        <span class="text-sm">Day Streak 🔥</span>
+                    </div>
+                    <button id="profileBtn" class="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center" onclick="showProfile()">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-grow container mx-auto p-4 pb-24">
+            <div id="homeScreen" class="screen">
+                <div id="languageSelection" class="mb-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-lg font-semibold text-gray-800">Your Language</h2>
+                        <button id="changeLanguageBtn" class="text-indigo-600 text-sm font-medium flex items-center" onclick="openLanguageModal()">
+                            Change
+                            <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="bg-white rounded-xl p-4 shadow-sm flex items-center justify-between">
+                        <div class="flex items-center">
+                            <div class="w-12 h-12 rounded-full bg-orange-100 flex items-center justify-center mr-4">
+                                <span class="text-xl">🇮🇳</span>
+                            </div>
+                            <div>
+                                <h3 class="font-medium text-gray-800" id="selectedLanguage">Hindi</h3>
+                                <p class="text-sm text-gray-500" id="selectedLanguageNative">हिन्दी</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center">
+                            <svg class="w-6 h-6 text-gray-400 mx-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+                            </svg>
+                            <div class="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center">
+                                <span class="text-xl">🇬🇧</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-6">
+                    <h2 class="text-lg font-semibold text-gray-800 mb-4">Your Progress</h2>
+                    <div class="bg-white rounded-xl p-4 shadow-sm">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-sm font-medium text-gray-700">Level: <span id="userLevel">Intermediate</span></span>
+                            <span class="text-sm text-indigo-600 font-medium"><span id="progressPercentage">65</span>%</span>
+                        </div>
+                        <div class="progress-bar mb-4">
+                            <div class="progress-fill" style="width: 65%"></div>
+                        </div>
+                        <div class="flex justify-between text-sm text-gray-500">
+                            <span>Grammar Rules</span>
+                            <span>Sentence Formation</span>
+                            <span>Common Errors</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-lg font-semibold text-gray-800">Continue Learning</h2>
+                        <a href="#" class="text-indigo-600 text-sm font-medium" onclick="showLessons(); return false;">View All</a>
+                    </div>
+                    <div class="bg-white rounded-xl p-4 shadow-sm">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center">
+                                <div class="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center mr-4">
+                                    <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h3 class="font-medium text-gray-800">Present Continuous Tense</h3>
+                                    <div class="flex items-center">
+                                        <div class="progress-bar w-24 mr-2">
+                                            <div class="progress-fill" style="width: 75%"></div>
+                                        </div>
+                                        <span class="text-xs text-gray-500">75% complete</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <button class="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 transition" onclick="showLesson('present-continuous')">
+                                Continue
+                            </button>
+                        </div>
+                        <div class="border-t border-gray-100 pt-4">
+                            <h4 class="text-sm font-medium text-gray-700 mb-2">Next up:</h4>
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center">
+                                    <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center mr-3">
+                                        <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <h3 class="text-sm font-medium text-gray-800">Past Perfect Tense</h3>
+                                        <p class="text-xs text-gray-500">15 min lesson</p>
+                                    </div>
+                                </div>
+                                <button class="text-indigo-600 font-medium text-sm" onclick="showLesson('past-perfect')">Start</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-6">
+                    <h2 class="text-lg font-semibold text-gray-800 mb-4">Practice & Learn</h2>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div class="bg-white rounded-xl p-4 shadow-sm card-hover transition-all duration-300 cursor-pointer" onclick="showExercises()">
+                            <div class="w-12 h-12 rounded-full bg-purple-100 flex items-center justify-center mb-3">
+                                <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                                </svg>
+                            </div>
+                            <h3 class="font-medium text-gray-800">Exercises</h3>
+                            <p class="text-xs text-gray-500 mt-1">Practice your skills</p>
+                        </div>
+                        
+                        <div class="bg-white rounded-xl p-4 shadow-sm card-hover transition-all duration-300 cursor-pointer" onclick="showGames()">
+                            <div class="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center mb-3">
+                                <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                            </div>
+                            <h3 class="font-medium text-gray-800">Games</h3>
+                            <p class="text-xs text-gray-500 mt-1">Learn while playing</p>
+                        </div>
+                        
+                        <div class="bg-white rounded-xl p-4 shadow-sm card-hover transition-all duration-300 cursor-pointer" onclick="showAIBuddy()">
+                            <div class="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center mb-3">
+                                <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path>
+                                </svg>
+                            </div>
+                            <h3 class="font-medium text-gray-800">AI Buddy</h3>
+                            <p class="text-xs text-gray-500 mt-1">Practice conversations</p>
+                        </div>
+                        
+                        <div class="bg-white rounded-xl p-4 shadow-sm card-hover transition-all duration-300 cursor-pointer" onclick="showBadges()">
+                            <div class="w-12 h-12 rounded-full bg-yellow-100 flex items-center justify-center mb-3">
+                                <svg class="w-6 h-6 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path>
+                                </svg>
+                            </div>
+                            <h3 class="font-medium text-gray-800">Badges</h3>
+                            <p class="text-xs text-gray-500 mt-1">Your achievements</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-6">
+                    <h2 class="text-lg font-semibold text-gray-800 mb-4">Daily Challenge</h2>
+                    <div class="bg-gradient-to-r from-indigo-500 to-purple-600 rounded-xl p-5 shadow-md text-white relative overflow-hidden">
+                        <div class="absolute top-0 right-0 w-32 h-32 -mt-10 -mr-10 bg-white/10 rounded-full"></div>
+                        <div class="absolute bottom-0 left-0 w-24 h-24 -mb-10 -ml-10 bg-white/10 rounded-full"></div>
+                        
+                        <h3 class="font-bold text-xl mb-2 relative z-10">Complete today's challenge!</h3>
+                        <p class="text-white/90 mb-4 relative z-10">Master 5 new business idioms and earn a special badge.</p>
+                        
+                        <div class="flex justify-between items-center relative z-10">
+                            <div class="flex items-center">
+                                <svg class="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                                <span class="text-sm">10 minutes</span>
+                            </div>
+                            <button class="bg-white text-indigo-600 px-4 py-2 rounded-lg text-sm font-medium hover:bg-white/90 transition" onclick="showDailyChallenge()">
+                                Start Challenge
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="lessonsScreen" class="screen hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-xl font-semibold text-gray-800">All Lessons</h2>
+                    <button onclick="showHome()" class="text-indigo-600 text-sm font-medium flex items-center">
+                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                        </svg>
+                        Back to Home
+                    </button>
+                </div>
+
+                <div class="mb-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-3">Beginner Level</h3>
+                    <div class="space-y-3">
+                        <div class="bg-white rounded-xl p-4 shadow-sm flex items-center justify-between">
+                            <div class="flex items-center">
+                                <div class="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center mr-4">
+                                    <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h4 class="font-medium text-gray-800">Basic Vocabulary</h4>
+                                    <div class="flex items-center">
+                                        <div class="progress-bar w-24 mr-2">
+                                            <div class="progress-fill" style="width: 100%"></div>
+                                        </div>
+                                        <span class="text-xs text-gray-500">Completed</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <button class="text-indigo-600 font-medium text-sm" onclick="showLesson('basic-vocabulary')">Review</button>
+                        </div>
+
+                        <div class="bg-white rounded-xl p-4 shadow-sm flex items-center justify-between">
+                            <div class="flex items-center">
+                                <div class="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center mr-4">
+                                    <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h4 class="font-medium text-gray-800">Common Greetings</h4>
+                                    <div class="flex items-center">
+                                        <div class="progress-bar w-24 mr-2">
+                                            <div class="progress-fill" style="width: 100%"></div>
+                                        </div>
+                                        <span class="text-xs text-gray-500">Completed</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <button class="text-indigo-600 font-medium text-sm" onclick="showLesson('common-greetings')">Review</button>
+                        </div>
+
+                        <div class="bg-white rounded-xl p-4 shadow-sm flex items-center justify-between">
+                            <div class="flex items-center">
+                                <div class="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center mr-4">
+                                    <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h4 class="font-medium text-gray-800">Numbers & Counting</h4>
+                                    <div class="flex items-center">
+                                        <div class="progress-bar w-24 mr-2">
+                                            <div class="progress-fill" style="width: 100%"></div>
+                                        </div>
+                                        <span class="text-xs text-gray-500">Completed</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <button class="text-indigo-600 font-medium text-sm" onclick="showLesson('numbers')">Review</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-3">Intermediate Level</h3>
+                    <div class="space-y-3">
+                        <div class="bg-white rounded-xl p-4 shadow-sm flex items-center justify-between">
+                            <div class="flex items-center">
+                                <div class="w-12 h-12 rounded-full bg-yellow-100 flex items-center justify-center mr-4">
+                                    <svg class="w-6 h-6 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h4 class="font-medium text-gray-800">Present Continuous Tense</h4>
+                                    <div class="flex items-center">
+                                        <div class="progress-bar w-24 mr-2">
+                                            <div class="progress-fill" style="width: 75%"></div>
+                                        </div>
+                                        <span class="text-xs text-gray-500">75% complete</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <button class="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 transition" onclick="showLesson('present-continuous')">Continue</button>
+                        </div>
+
+                        <div class="bg-white rounded-xl p-4 shadow-sm flex items-center justify-between">
+                            <div class="flex items-center">
+                                <div class="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center mr-4">
+                                    <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h4 class="font-medium text-gray-800">Past Perfect Tense</h4>
+                                    <div class="flex items-center">
+                                        <div class="progress-bar w-24 mr-2">
+                                            <div class="progress-fill" style="width: 0%"></div>
+                                        </div>
+                                        <span class="text-xs text-gray-500">Not started</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <button class="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 transition" onclick="showLesson('past-perfect')">Start</button>
+                        </div>
+
+                        <div class="bg-white rounded-xl p-4 shadow-sm flex items-center justify-between">
+                            <div class="flex items-center">
+                                <div class="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center mr-4">
+                                    <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h4 class="font-medium text-gray-800">Common Errors</h4>
+                                    <div class="flex items-center">
+                                        <div class="progress-bar w-24 mr-2">
+                                            <div class="progress-fill" style="width: 0%"></div>
+                                        </div>
+                                        <span class="text-xs text-gray-500">Not started</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <button class="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 transition" onclick="showLesson('common-errors')">Start</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-3">Advanced Level</h3>
+                    <div class="space-y-3">
+                        <div class="bg-white rounded-xl p-4 shadow-sm flex items-center justify-between">
+                            <div class="flex items-center">
+                                <div class="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center mr-4">
+                                    <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h4 class="font-medium text-gray-800">Business English</h4>
+                                    <span class="text-xs text-gray-500">Unlock at level 8</span>
+                                </div>
+                            </div>
+                            <button class="text-gray-400 font-medium text-sm cursor-not-allowed">Locked</button>
+                        </div>
+
+                        <div class="bg-white rounded-xl p-4 shadow-sm flex items-center justify-between">
+                            <div class="flex items-center">
+                                <div class="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center mr-4">
+                                    <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h4 class="font-medium text-gray-800">Idioms & Expressions</h4>
+                                    <span class="text-xs text-gray-500">Unlock at level 10</span>
+                                </div>
+                            </div>
+                            <button class="text-gray-400 font-medium text-sm cursor-not-allowed">Locked</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="translateScreen" class="screen hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-xl font-semibold text-gray-800">Translate</h2>
+                    <button onclick="showHome()" class="text-indigo-600 text-sm font-medium flex items-center">
+                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                        </svg>
+                        Back to Home
+                    </button>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-sm overflow-hidden mb-6">
+                    <div class="flex border-b border-gray-100">
+                        <div class="w-1/2 p-4 flex items-center justify-between border-r border-gray-100">
+                            <div class="flex items-center">
+                                <div class="w-8 h-8 rounded-full bg-orange-100 flex items-center justify-center mr-2">
+                                    <span class="text-sm">🇮🇳</span>
+                                </div>
+                                <span class="text-sm font-medium text-gray-800" id="translateFromLanguage">Hindi</span>
+                            </div>
+                            <button class="text-indigo-600 text-sm" onclick="openLanguageModal()">Change</button>
+                        </div>
+                        <div class="w-1/2 p-4 flex items-center justify-between">
+                            <div class="flex items-center">
+                                <div class="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center mr-2">
+                                    <span class="text-sm">🇬🇧</span>
+                                </div>
+                                <span class="text-sm font-medium text-gray-800">English</span>
+                            </div>
+                            <button class="text-gray-400 text-sm cursor-not-allowed">Fixed</button>
+                        </div>
+                    </div>
+                    <div class="p-4">
+                        <textarea id="translateInput" class="w-full h-32 border border-gray-200 rounded-lg p-3 text-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent resize-none" placeholder="Type or paste text to translate..."></textarea>
+                        <div class="flex justify-between mt-3">
+                            <button class="text-gray-500 flex items-center text-sm" onclick="clearTranslation()">
+                                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                </svg>
+                                Clear
+                            </button>
+                            <button class="text-gray-500 flex items-center text-sm" onclick="speakText('translateInput')">
+                                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15.536a5 5 0 001.414 1.414m2.828-9.9a9 9 0 012.728-2.728"></path>
+                                </svg>
+                                Listen
+                            </button>
+                        </div>
+                    </div>
+                    <div class="flex justify-center p-4 border-t border-b border-gray-100">
+                        <button id="translateBtn" class="bg-indigo-600 text-white px-6 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 transition flex items-center" onclick="performTranslation()">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"></path>
+                            </svg>
+                            Translate
+                        </button>
+                    </div>
+                    <div class="p-4">
+                        <div id="translationResult" class="min-h-[100px] text-gray-700">
+                            <div class="text-gray-400 text-center mt-8">Translation will appear here</div>
+                        </div>
+                        <div class="flex justify-between mt-3">
+                            <button class="text-gray-500 flex items-center text-sm" onclick="copyTranslation()">
+                                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path>
+                                </svg>
+                                Copy
+                            </button>
+                            <button class="text-gray-500 flex items-center text-sm" onclick="speakText('translationResult')">
+                                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15.536a5 5 0 001.414 1.414m2.828-9.9a9 9 0 012.728-2.728"></path>
+                                </svg>
+                                Listen
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-3">Recent Translations</h3>
+                    <div class="space-y-3">
+                        <div class="bg-white rounded-xl p-4 shadow-sm">
+                            <div class="flex justify-between items-start mb-2">
+                                <div class="text-gray-700">मैं अंग्रेजी सीख रहा हूँ</div>
+                                <button class="text-gray-400 hover:text-gray-600">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h.01M12 12h.01M19 12h.01M6 12a1 1 0 11-2 0 1 1 0 012 0zm7 0a1 1 0 11-2 0 1 1 0 012 0zm7 0a1 1 0 11-2 0 1 1 0 012 0z"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                            <div class="text-indigo-600 font-medium">I am learning English</div>
+                        </div>
+
+                        <div class="bg-white rounded-xl p-4 shadow-sm">
+                            <div class="flex justify-between items-start mb-2">
+                                <div class="text-gray-700">आज मौसम बहुत अच्छा है</div>
+                                <button class="text-gray-400 hover:text-gray-600">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h.01M12 12h.01M19 12h.01M6 12a1 1 0 11-2 0 1 1 0 012 0zm7 0a1 1 0 11-2 0 1 1 0 012 0zm7 0a1 1 0 11-2 0 1 1 0 012 0z"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                            <div class="text-indigo-600 font-medium">The weather is very nice today</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="profileScreen" class="screen hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-xl font-semibold text-gray-800">Your Profile</h2>
+                    <button onclick="showHome()" class="text-indigo-600 text-sm font-medium flex items-center">
+                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                        </svg>
+                        Back to Home
+                    </button>
+                </div>
+
+                <div class="bg-white rounded-xl p-6 shadow-sm mb-6">
+                    <div class="flex items-center mb-6">
+                        <div class="w-20 h-20 rounded-full bg-indigo-100 flex items-center justify-center mr-4">
+                            <svg class="w-10 h-10 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-semibold text-gray-800">Rahul Sharma</h3>
+                            <p class="text-gray-500">Learning English since June 2023</p>
+                            <div class="flex items-center mt-1">
+                                <div class="flex items-center bg-indigo-100 text-indigo-800 text-xs px-2 py-1 rounded-full mr-2">
+                                    <span>Level 5</span>
+                                </div>
+                                <div class="flex items-center bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full">
+                                    <span>Intermediate</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="border-t border-gray-100 pt-4">
+                        <h4 class="font-medium text-gray-800 mb-3">Your Stats</h4>
+                        <div class="grid grid-cols-3 gap-4">
+                            <div class="text-center">
+                                <div class="text-2xl font-bold text-indigo-600">7</div>
+                                <div class="text-xs text-gray-500">Day Streak</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-2xl font-bold text-indigo-600">42</div>
+                                <div class="text-xs text-gray-500">Lessons Completed</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-2xl font-bold text-indigo-600">12</div>
+                                <div class="text-xs text-gray-500">Badges Earned</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-3">Learning Goals</h3>
+                    <div class="bg-white rounded-xl p-4 shadow-sm">
+                        <div class="flex justify-between items-center mb-4">
+                            <div>
+                                <h4 class="font-medium text-gray-800">Daily Goal</h4>
+                                <p class="text-sm text-gray-500">Complete 2 lessons per day</p>
+                            </div>
+                            <div class="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center">
+                                <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <h4 class="font-medium text-gray-800">Weekly Goal</h4>
+                                <p class="text-sm text-gray-500">Practice speaking 3 times</p>
+                            </div>
+                            <div class="w-12 h-12 rounded-full bg-yellow-100 flex items-center justify-center">
+                                <div class="text-yellow-600 font-medium">2/3</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-3">Settings</h3>
+                    <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+                        <div class="p-4 border-b border-gray-100 flex justify-between items-center">
+                            <div>
+                                <h4 class="font-medium text-gray-800">Notifications</h4>
+                                <p class="text-sm text-gray-500">Reminders and updates</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" checked>
+                                <span class="w-12 h-6 bg-gray-200 rounded-full relative inline-block transition-all duration-200 ease-in-out">
+                                    <span class="absolute w-5 h-5 bg-white rounded-full shadow-md transform translate-x-0.5 translate-y-0.5 transition-all duration-200 ease-in-out toggle-dot"></span>
+                                </span>
+                            </label>
+                        </div>
+                        <div class="p-4 border-b border-gray-100 flex justify-between items-center">
+                            <div>
+                                <h4 class="font-medium text-gray-800">Sound Effects</h4>
+                                <p class="text-sm text-gray-500">Game and exercise sounds</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" checked>
+                                <span class="w-12 h-6 bg-gray-200 rounded-full relative inline-block transition-all duration-200 ease-in-out">
+                                    <span class="absolute w-5 h-5 bg-white rounded-full shadow-md transform translate-x-0.5 translate-y-0.5 transition-all duration-200 ease-in-out toggle-dot"></span>
+                                </span>
+                            </label>
+                        </div>
+                        <div class="p-4 flex justify-between items-center">
+                            <div>
+                                <h4 class="font-medium text-gray-800">Dark Mode</h4>
+                                <p class="text-sm text-gray-500">Change app appearance</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox">
+                                <span class="w-12 h-6 bg-gray-200 rounded-full relative inline-block transition-all duration-200 ease-in-out">
+                                    <span class="absolute w-5 h-5 bg-white rounded-full shadow-md transform translate-x-0.5 translate-y-0.5 transition-all duration-200 ease-in-out toggle-dot"></span>
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="w-full bg-red-50 text-red-600 py-3 rounded-lg font-medium mb-6">
+                    Sign Out
+                </button>
+            </div>
+
+            <div id="exercisesScreen" class="screen hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-xl font-semibold text-gray-800">Exercises</h2>
+                    <button onclick="showHome()" class="text-indigo-600 text-sm font-medium flex items-center">
+                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                        </svg>
+                        Back to Home
+                    </button>
+                </div>
+                
+                <div class="mb-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">Choose an Exercise Type</h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100 card-hover transition-all duration-300 cursor-pointer" onclick="showFillBlanks()">
+                            <div class="flex items-center mb-3">
+                                <div class="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center mr-4">
+                                    <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                    </svg>
+                                </div>
+                                <h3 class="font-medium text-lg text-gray-800">Fill in the Blanks</h3>
+                            </div>
+                            <p class="text-gray-600 mb-4">Complete sentences by filling in the missing words.</p>
+                            <div class="flex justify-between items-center">
+                                <span class="text-sm text-gray-500">15 questions</span>
+                                <span class="text-sm font-medium text-indigo-600">Intermediate</span>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100 card-hover transition-all duration-300 cursor-pointer" onclick="showMatchWord()">
+                            <div class="flex items-center mb-3">
+                                <div class="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center mr-4">
+                                    <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 11l5-5m0 0l5 5m-5-5v12"></path>
+                                    </svg>
+                                </div>
+                                <h3 class="font-medium text-lg text-gray-800">Match the Word</h3>
+                            </div>
+                            <p class="text-gray-600 mb-4">Match English words with their meanings in your language.</p>
+                            <div class="flex justify-between items-center">
+                                <span class="text-sm text-gray-500">10 pairs</span>
+                                <span class="text-sm font-medium text-indigo-600">All levels</span>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100 card-hover transition-all duration-300 cursor-pointer" onclick="showSentenceFormation()">
+                            <div class="flex items-center mb-3">
+                                <div class="w-12 h-12 rounded-full bg-purple-100 flex items-center justify-center mr-4">
+                                    <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path>
+                                    </svg>
+                                </div>
+                                <h3 class="font-medium text-lg text-gray-800">Sentence Formation</h3>
+                            </div>
+                            <p class="text-gray-600 mb-4">Arrange words to form grammatically correct sentences.</p>
+                            <div class="flex justify-between items-center">
+                                <span class="text-sm text-gray-500">8 sentences</span>
+                                <span class="text-sm font-medium text-indigo-600">Intermediate</span>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100 card-hover transition-all duration-300 cursor-pointer" onclick="showSpeakingPractice()">
+                            <div class="flex items-center mb-3">
+                                <div class="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center mr-4">
+                                    <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path>
+                                    </svg>
+                                </div>
+                                <h3 class="font-medium text-lg text-gray-800">Speaking Practice</h3>
+                            </div>
+                            <p class="text-gray-600 mb-4">Practice pronunciation with real-time feedback.</p>
+                            <div class="flex justify-between items-center">
+                                <span class="text-sm text-gray-500">5 minutes</span>
+                                <span class="text-sm font-medium text-indigo-600">All levels</span>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100 card-hover transition-all duration-300 cursor-pointer" onclick="showListeningComprehension()">
+                            <div class="flex items-center mb-3">
+                                <div class="w-12 h-12 rounded-full bg-yellow-100 flex items-center justify-center mr-4">
+                                    <svg class="w-6 h-6 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15.536a5 5 0 001.414 1.414m2.828-9.9a9 9 0 012.728-2.728"></path>
+                                    </svg>
+                                </div>
+                                <h3 class="font-medium text-lg text-gray-800">Listening Comprehension</h3>
+                            </div>
+                            <p class="text-gray-600 mb-4">Listen to conversations and answer questions.</p>
+                            <div class="flex justify-between items-center">
+                                <span class="text-sm text-gray-500">3 dialogues</span>
+                                <span class="text-sm font-medium text-indigo-600">Advanced</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mb-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">Recommended for You</h3>
+                    <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center">
+                                <div class="w-12 h-12 rounded-full bg-indigo-100 flex items-center justify-center mr-4">
+                                    <svg class="w-6 h-6 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h3 class="font-medium text-gray-800">Common Errors Practice</h3>
+                                    <p class="text-sm text-gray-500">Based on your recent mistakes</p>
+                                </div>
+                            </div>
+                            <button class="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 transition" onclick="showCommonErrorsExercise()">
+                                Start
+                            </button>
+                        </div>
+                        <div class="border-t border-gray-100 pt-4">
+                            <h4 class="text-sm font-medium text-gray-700 mb-2">Focus areas:</h4>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="bg-indigo-100 text-indigo-800 text-xs px-3 py-1 rounded-full">Present vs. Past Tense</span>
+                                <span class="bg-indigo-100 text-indigo-800 text-xs px-3 py-1 rounded-full">Prepositions</span>
+                                <span class="bg-indigo-100 text-indigo-800 text-xs px-3 py-1 rounded-full">Articles</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="fillBlanksScreen" class="screen hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-xl font-semibold text-gray-800">Fill in the Blanks</h2>
+                    <button onclick="showExercises()" class="text-indigo-600 text-sm font-medium flex items-center">
+                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                        </svg>
+                        Back to Exercises
+                    </button>
+                </div>
+
+                <div class="bg-white rounded-xl p-6 shadow-sm mb-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center mr-3">
+                                <span class="text-indigo-600 font-medium">1/5</span>
+                            </div>
+                            <span class="text-gray-700">Question 1 of 5</span>
+                        </div>
+                        <div class="bg-green-100 text-green-800 text-xs px-3 py-1 rounded-full">
+                            Intermediate
+                        </div>
+                    </div>
+
+                    <p class="text-gray-800 text-lg mb-6">Complete the sentence with the correct word:</p>
+                    
+                    <div class="mb-6">
+                        <p class="text-gray-700 text-lg mb-4">She <span class="bg-indigo-100 text-indigo-800 px-2 py-1 rounded">_______</span> to the store yesterday.</p>
+                        
+                        <div class="grid grid-cols-2 gap-3">
+                            <button class="bg-white border border-gray-200 rounded-lg p-3 text-gray-700 hover:bg-indigo-50 hover:border-indigo-300 transition" onclick="selectFillBlankAnswer(this, 'went')">went</button>
+                            <button class="bg-white border border-gray-200 rounded-lg p-3 text-gray-700 hover:bg-indigo-50 hover:border-indigo-300 transition" onclick="selectFillBlankAnswer(this, 'goes')">goes</button>
+                            <button class="bg-white border border-gray-200 rounded-lg p-3 text-gray-700 hover:bg-indigo-50 hover:border-indigo-300 transition" onclick="selectFillBlankAnswer(this, 'going')">going</button>
+                            <button class="bg-white border border-gray-200 rounded-lg p-3 text-gray-700 hover:bg-indigo-50 hover:border-indigo-300 transition" onclick="selectFillBlankAnswer(this, 'go')">go</button>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-between">
+                        <button class="bg-gray-100 text-gray-600 px-4 py-2 rounded-lg text-sm font-medium hover:bg-gray-200 transition" disabled>
+                            Previous
+                        </button>
+                        <button id="fillBlanksNextBtn" class="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 transition" disabled>
+                            Next
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl p-4 shadow-sm">
+                    <h3 class="font-medium text-gray-800 mb-2">Hint:</h3>
+                    <p class="text-gray-600">Look for the time indicator in the sentence. "Yesterday" suggests that the action happened in the past.</p>
+                </div>
+            </div>
+
+            <div id="matchWordScreen" class="screen hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-xl font-semibold text-gray-800">Match the Word</h2>
+                    <button onclick="showExercises()" class="text-indigo-600 text-sm font-medium flex items-center">
+                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                        </svg>
+                        Back to Exercises
+                    </button>
+                </div>
+
+                <div class="bg-white rounded-xl p-6 shadow-sm mb-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center mr-3">
+                                <span class="text-indigo-600 font-medium">1/5</span>
+                            </div>
+                            <span class="text-gray-700">Match 1 of 5</span>
+                        </div>
+                        <div class="flex items-center">
+                            <svg class="w-5 h-5 text-yellow-400 mr-1" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
+                            </svg>
+                            <span class="text-sm text-gray-600">Score: <span id="matchScore">0</span></span>
+                        </div>
+                    </div>
+
+                    <p class="text-gray-800 text-lg mb-6">Match the English words with their Hindi translations:</p>
+                    
+                    <div class="grid grid-cols-2 gap-4 mb-6">
+                        <div class="space-y-3">
+                            </div>
+                        <div class="space-y-3">
+                            </div>
+                    </div>
+                </div>
+            </div>
+            </main>
+    </div>
+
+    <script>
+        const screens = {
+            home: document.getElementById('homeScreen'),
+            lessons: document.getElementById('lessonsScreen'),
+            translate: document.getElementById('translateScreen'),
+            profile: document.getElementById('profileScreen'),
+            exercises: document.getElementById('exercisesScreen'),
+            fillBlanks: document.getElementById('fillBlanksScreen'),
+            matchWord: document.getElementById('matchWordScreen')
+        };
+
+        let currentScreen = 'home';
+        let selectedLanguage = { name: 'Hindi', native: 'हिन्दी', flag: '🇮🇳' };
+        let userLevel = 'Intermediate';
+        let userProgress = 65;
+        let currentQuestionIndex = 0; // Used for FillBlanks and MatchWord exercises
+        
+        // For Fill in the Blanks
+        // (No specific state variables needed at this scope beyond currentQuestionIndex)
+
+        // For Match the Word
+        let matchScore = 0;
+        let selectedEnglishWord = null; // Stores the string value of selected English word
+        let selectedHindiWord = null;   // Stores the string value of selected Hindi word
+        let activeEnglishElement = null; // Stores the DOM element of the active English selection
+        let activeHindiElement = null;   // Stores the DOM element of the active Hindi selection
+
+
+        // Mock data for exercises
+        const fillBlanksQuestions = [
+            {
+                sentence: 'She <span class="bg-indigo-100 text-indigo-800 px-2 py-1 rounded">_______</span> to the store yesterday.',
+                options: ['went', 'goes', 'going', 'go'],
+                correct: 'went',
+                hint: 'Look for the time indicator in the sentence. "Yesterday" suggests that the action happened in the past.'
+            },
+            {
+                sentence: 'They <span class="bg-indigo-100 text-indigo-800 px-2 py-1 rounded">_______</span> playing football now.',
+                options: ['are', 'is', 'were', 'be'],
+                correct: 'are',
+                hint: 'The word "now" indicates the present continuous tense.'
+            },
+            {
+                sentence: 'He <span class="bg-indigo-100 text-indigo-800 px-2 py-1 rounded">_______</span> a book every week.',
+                options: ['read', 'reads', 'reading', 'readed'],
+                correct: 'reads',
+                hint: 'For third-person singular subjects, use the -s form in the present tense.'
+            },
+            {
+                sentence: 'We <span class="bg-indigo-100 text-indigo-800 px-2 py-1 rounded">_______</span> to the party last night.',
+                options: ['go', 'went', 'gone', 'going'],
+                correct: 'went',
+                hint: '"Last night" indicates a past action.'
+            },
+            {
+                sentence: 'The cat <span class="bg-indigo-100 text-indigo-800 px-2 py-1 rounded">_______</span> on the mat.',
+                options: ['sit', 'sits', 'sitting', 'sat'],
+                correct: 'sits',
+                hint: 'Use the present tense for general facts with a singular subject.'
+            }
+        ];
+
+        const matchWordPairs = [
+            { english: 'Book', hindi: 'किताब' },
+            { english: 'Water', hindi: 'पानी' },
+            { english: 'Friend', hindi: 'दोस्त' },
+            { english: 'School', hindi: 'स्कूल' },
+            { english: 'House', hindi: 'घर' }
+        ];
+
+        // Screen Navigation
+        function showScreen(screenId) {
+            Object.values(screens).forEach(screen => screen.classList.add('hidden'));
+            screens[screenId].classList.remove('hidden');
+            screens[screenId].classList.add('fade-in');
+            currentScreen = screenId;
+        }
+
+        function showHome() { showScreen('home'); }
+        function showLessons() { showScreen('lessons'); }
+        function showTranslate() { showScreen('translate'); }
+        function showProfile() { showScreen('profile'); }
+        function showExercises() { showScreen('exercises'); }
+        
+        function showFillBlanks() {
+            currentQuestionIndex = 0;
+            updateFillBlanksQuestion();
+            showScreen('fillBlanks');
+        }
+
+        function showMatchWord() {
+            matchScore = 0;
+            selectedEnglishWord = null;
+            selectedHindiWord = null;
+            activeEnglishElement = null; 
+            activeHindiElement = null;   
+            currentQuestionIndex = 0;
+            document.getElementById('matchScore').textContent = matchScore; // Reset score display
+            updateMatchWordQuestion();
+            showScreen('matchWord');
+        }
+
+        function showGames() { alert('Games feature coming soon!'); }
+        function showAIBuddy() { alert('AI Practice Buddy coming soon!'); }
+        function showBadges() { alert('Badges feature coming soon!'); }
+        function showDailyChallenge() { alert('Daily Challenge started! Complete 5 business idioms.'); }
+        function showLesson(lessonId) { alert(`Opening lesson: ${lessonId}`); }
+        function showSentenceFormation() { alert('Sentence Formation exercise coming soon!'); }
+        function showSpeakingPractice() { alert('Speaking Practice coming soon!'); }
+        function showListeningComprehension() { alert('Listening Comprehension exercise coming soon!'); }
+        function showCommonErrorsExercise() { alert('Common Errors Practice coming soon!'); }
+
+        // Language Selection Modal (Mock)
+        function openLanguageModal() {
+            const languages = [
+                { name: 'Hindi', native: 'हिन्दी', flag: '🇮🇳' },
+                { name: 'Spanish', native: 'Español', flag: '🇪🇸' },
+                { name: 'French', native: 'Français', flag: '🇫🇷' }
+            ];
+            const selection = prompt('Choose a language: Hindi, Spanish, French');
+            const selected = languages.find(lang => lang.name.toLowerCase() === selection?.toLowerCase());
+            if (selected) {
+                selectedLanguage = selected;
+                document.getElementById('selectedLanguage').textContent = selected.name;
+                document.getElementById('selectedLanguageNative').textContent = selected.native;
+                document.querySelector('#languageSelection .w-12 span').textContent = selected.flag; // Assumes first span in that div
+                document.getElementById('translateFromLanguage').textContent = selected.name;
+                 // Ensure the selector targets the correct span for the flag in the translate screen
+                document.querySelector('#translateScreen .w-1\/2:first-child .w-8 span').textContent = selected.flag;
+            }
+        }
+
+        // Translation Feature
+        function performTranslation() {
+            const input = document.getElementById('translateInput').value.trim();
+            if (!input) {
+                document.getElementById('translationResult').innerHTML = '<div class="text-gray-400 text-center mt-8">Please enter text to translate</div>';
+                return;
+            }
+            const translations = {
+                'हिन्दी': {
+                    'मैं अंग्रेजी सीख रहा हूँ': 'I am learning English',
+                    'आज मौसम बहुत अच्छा है': 'The weather is very nice today',
+                    'आपका स्वागत है': 'You are welcome',
+                    'यह किताब है': 'This is a book'
+                },
+                'Spanish': {
+                    'Hola': 'Hello',
+                    'Adiós': 'Goodbye'
+                },
+                'French': {
+                    'Bonjour': 'Hello',
+                    'Au revoir': 'Goodbye'
+                }
+            };
+            const result = translations[selectedLanguage.name]?.[input] || `Translated: ${input} (Mock for ${selectedLanguage.name})`;
+            document.getElementById('translationResult').innerHTML = `<div class="text-gray-700">${result}</div>`;
+            addRecentTranslation(input, result);
+        }
+
+        function clearTranslation() {
+            document.getElementById('translateInput').value = '';
+            document.getElementById('translationResult').innerHTML = '<div class="text-gray-400 text-center mt-8">Translation will appear here</div>';
+        }
+
+        function copyTranslation() {
+            const result = document.getElementById('translationResult').textContent;
+            if (result && !result.includes('Translation will appear here')) {
+                navigator.clipboard.writeText(result).then(() => {
+                    alert('Translation copied to clipboard!');
+                }).catch(err => {
+                    console.error('Failed to copy text: ', err);
+                    alert('Failed to copy text. Please try again.');
+                });
+            }
+        }
+
+        function addRecentTranslation(input, output) {
+            const recentTranslationsContainer = document.querySelector('#translateScreen .mb-6 .space-y-3'); // More specific selector
+            if (!recentTranslationsContainer) return;
+
+            const newTranslationDiv = document.createElement('div');
+            newTranslationDiv.className = 'bg-white rounded-xl p-4 shadow-sm';
+            newTranslationDiv.innerHTML = `
+                <div class="flex justify-between items-start mb-2">
+                    <div class="text-gray-700 break-all">${input}</div>
+                    <button class="text-gray-400 hover:text-gray-600">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h.01M12 12h.01M19 12h.01M6 12a1 1 0 11-2 0 1 1 0 012 0zm7 0a1 1 0 11-2 0 1 1 0 012 0zm7 0a1 1 0 11-2 0 1 1 0 012 0z"></path>
+                        </svg>
+                    </button>
+                </div>
+                <div class="text-indigo-600 font-medium break-all">${output}</div>
+            `;
+            recentTranslationsContainer.insertBefore(newTranslationDiv, recentTranslationsContainer.firstChild);
+            if (recentTranslationsContainer.children.length > 5) {
+                recentTranslationsContainer.removeChild(recentTranslationsContainer.lastChild);
+            }
+        }
+
+        // Text-to-Speech
+        function speakText(elementId) {
+            const element = document.getElementById(elementId);
+            if (!element) return;
+            const text = element.textContent || element.value;
+            if (text && typeof text === 'string' && !text.includes('Translation will appear here')) {
+                try {
+                    const utterance = new SpeechSynthesisUtterance(text);
+                    utterance.lang = elementId === 'translateInput' ? (selectedLanguage.name === 'Hindi' ? 'hi-IN' : 'en-US') : 'en-US';
+                    speechSynthesis.speak(utterance);
+                } catch (e) {
+                    console.error("Speech synthesis error:", e);
+                    alert("Text-to-speech is not available or failed.");
+                }
+            }
+        }
+
+        // Fill in the Blanks Exercise
+        function updateFillBlanksQuestion() {
+            const question = fillBlanksQuestions[currentQuestionIndex];
+            const questionContainer = document.querySelector('#fillBlanksScreen .bg-white.rounded-xl.p-6');
+            if (!questionContainer) return;
+
+            questionContainer.querySelector('.flex .text-gray-700').textContent = `Question ${currentQuestionIndex + 1} of ${fillBlanksQuestions.length}`;
+            questionContainer.querySelector('.w-10 span').textContent = `${currentQuestionIndex + 1}/${fillBlanksQuestions.length}`;
+            questionContainer.querySelector('p.text-gray-700.text-lg.mb-6').innerHTML = question.sentence; // Corrected selector
+            
+            const optionsContainer = questionContainer.querySelector('.grid.grid-cols-2');
+            optionsContainer.innerHTML = question.options.map(option => `
+                <button class="bg-white border border-gray-200 rounded-lg p-3 text-gray-700 hover:bg-indigo-50 hover:border-indigo-300 transition word-tile" onclick="selectFillBlankAnswer(this, '${option}')">${option}</button>
+            `).join('');
+            
+            const hintElement = document.querySelector('#fillBlanksScreen .bg-white.rounded-xl.p-4 p');
+            if(hintElement) hintElement.textContent = question.hint;
+            
+            document.getElementById('fillBlanksNextBtn').disabled = true;
+            const prevBtn = questionContainer.querySelector('button.bg-gray-100'); // More specific selector
+            if (prevBtn) prevBtn.disabled = currentQuestionIndex === 0;
+        }
+
+        function selectFillBlankAnswer(button, answer) {
+            const question = fillBlanksQuestions[currentQuestionIndex];
+            const buttons = button.parentElement.querySelectorAll('button');
+            buttons.forEach(btn => {
+                btn.disabled = true; // Disable after one choice
+                btn.classList.remove('bg-indigo-600', 'text-white', 'bg-green-600', 'bg-red-600', 'hover:bg-indigo-50', 'hover:border-indigo-300');
+                if (btn.textContent === question.correct) {
+                    btn.className = 'border rounded-lg p-3 word-tile bg-green-600 text-white';
+                } else if (btn.textContent === answer && answer !== question.correct) {
+                    btn.className = 'border rounded-lg p-3 word-tile bg-red-600 text-white';
+                } else { // Other incorrect options
+                    btn.className = 'border border-gray-200 rounded-lg p-3 text-gray-700 word-tile';
+                }
+            });
+            document.getElementById('fillBlanksNextBtn').disabled = false;
+            if (answer === question.correct) {
+                triggerConfetti();
+            }
+        }
+
+        function nextFillBlanksQuestion() {
+            if (currentQuestionIndex < fillBlanksQuestions.length - 1) {
+                currentQuestionIndex++;
+                updateFillBlanksQuestion();
+            } else {
+                alert('Fill in the Blanks exercise completed! Great job!');
+                showExercises();
+            }
+        }
+        // Attach event listener for FillBlanksNextBtn if it's always present or after it's rendered
+        // It's better to ensure it's present. For now, it's outside any conditional rendering.
+        const fillBlanksNextButton = document.getElementById('fillBlanksNextBtn');
+        if (fillBlanksNextButton) {
+            fillBlanksNextButton.addEventListener('click', nextFillBlanksQuestion);
+        }
+
+
+        // Match the Word Exercise
+        function updateMatchWordQuestion() {
+            const questionContainer = document.querySelector('#matchWordScreen .bg-white.rounded-xl.p-6');
+            if (!questionContainer) return;
+
+            questionContainer.querySelector('.flex .text-gray-700').textContent = `Match ${currentQuestionIndex + 1} of ${matchWordPairs.length}`;
+            questionContainer.querySelector('.w-10 span').textContent = `${currentQuestionIndex + 1}/${matchWordPairs.length}`;
+            document.getElementById('matchScore').textContent = matchScore;
+
+            // For simplicity, using the same pairs each round but shuffled. 
+            // A real app might vary pairs per question.
+            const currentPairsToDisplay = shuffle([...matchWordPairs]); // Shuffle all pairs for variety if rounds repeat same pool
+            // Or select a subset for each question if currentQuestionIndex is to pick different sets of words
+            
+            const englishWords = shuffle(currentPairsToDisplay.map(pair => pair.english));
+            const hindiWords = shuffle(currentPairsToDisplay.map(pair => pair.hindi));
+
+            const englishContainer = questionContainer.querySelector('.grid.grid-cols-2 > div:first-child');
+            const hindiContainer = questionContainer.querySelector('.grid.grid-cols-2 > div:last-child');
+
+            if(englishContainer) {
+                englishContainer.innerHTML = englishWords.map(word => `
+                    <div class="bg-indigo-50 border border-indigo-100 rounded-lg p-3 text-indigo-800 cursor-pointer word-tile" onclick="selectMatchWord(this, 'english', '${word}')">${word}</div>
+                `).join('');
+            }
+            if(hindiContainer) {
+                hindiContainer.innerHTML = hindiWords.map(word => `
+                    <div class="bg-orange-50 border border-orange-100 rounded-lg p-3 text-orange-800 cursor-pointer word-tile" onclick="selectMatchWord(this, 'hindi', '${word}')">${word}</div>
+                `).join('');
+            }
+        }
+        
+        function selectMatchWord(element, language, word) {
+            if (language === 'english') {
+                if (activeEnglishElement && activeEnglishElement !== element) {
+                    activeEnglishElement.className = 'bg-indigo-50 border border-indigo-100 rounded-lg p-3 text-indigo-800 cursor-pointer word-tile';
+                }
+                selectedEnglishWord = word;
+                activeEnglishElement = element;
+                element.className = 'bg-indigo-600 text-white border-indigo-300 rounded-lg p-3 cursor-pointer word-tile';
+            } else { // language === 'hindi'
+                if (activeHindiElement && activeHindiElement !== element) {
+                    activeHindiElement.className = 'bg-orange-50 border border-orange-100 rounded-lg p-3 text-orange-800 cursor-pointer word-tile';
+                }
+                selectedHindiWord = word;
+                activeHindiElement = element;
+                element.className = 'bg-orange-600 text-white border-orange-300 rounded-lg p-3 cursor-pointer word-tile';
+            }
+
+            if (activeEnglishElement && activeHindiElement) {
+                const pair = matchWordPairs.find(p => p.english === selectedEnglishWord);
+                const isCorrect = pair && pair.hindi === selectedHindiWord;
+
+                const allWordDivs = document.querySelectorAll('#matchWordScreen .grid .space-y-3 > div.word-tile');
+                allWordDivs.forEach(div => div.style.pointerEvents = 'none'); 
+
+                if (isCorrect) {
+                    matchScore += 10;
+                    document.getElementById('matchScore').textContent = matchScore;
+                    triggerConfetti();
+                    activeEnglishElement.className = 'bg-green-600 text-white border-green-300 rounded-lg p-3 word-tile pointer-events-none';
+                    activeHindiElement.className = 'bg-green-600 text-white border-green-300 rounded-lg p-3 word-tile pointer-events-none';
+                } else {
+                    activeEnglishElement.className = 'bg-red-600 text-white border-red-300 rounded-lg p-3 word-tile pointer-events-none';
+                    activeHindiElement.className = 'bg-red-600 text-white border-red-300 rounded-lg p-3 word-tile pointer-events-none';
+                }
+                
+                selectedEnglishWord = null; 
+                selectedHindiWord = null;
+
+                setTimeout(() => {
+                    if (currentQuestionIndex < matchWordPairs.length - 1) { 
+                        currentQuestionIndex++;
+                        activeEnglishElement = null; 
+                        activeHindiElement = null;
+                        updateMatchWordQuestion(); 
+                    } else {
+                        alert(`Match the Word exercise completed! Your score: ${matchScore}`);
+                        activeEnglishElement = null; 
+                        activeHindiElement = null;
+                        showExercises();
+                    }
+                }, 1500);
+            }
+        }
+
+
+        // Utility Functions
+        function shuffle(array) {
+            let currentIndex = array.length, randomIndex;
+            while (currentIndex !== 0) {
+                randomIndex = Math.floor(Math.random() * currentIndex);
+                currentIndex--;
+                [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+            }
+            return array;
+        }
+
+        function triggerConfetti() {
+            const celebration = document.createElement('div');
+            celebration.className = 'celebration show';
+            document.body.appendChild(celebration);
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = `${Math.random() * 100}%`;
+                confetti.style.backgroundColor = ['#E74C3C', '#3498DB', '#2ECC71', '#F1C40F'][Math.floor(Math.random() * 4)]; // Brighter colors
+                confetti.style.animationDelay = `${Math.random() * 0.5}s`;
+                confetti.style.transform = `scale(${Math.random() * 0.5 + 0.5})`; // Vary size
+                celebration.appendChild(confetti);
+            }
+            setTimeout(() => celebration.remove(), 3000);
+        }
+
+        // Settings Toggles
+        document.querySelectorAll('.switch input[type="checkbox"]').forEach(checkbox => {
+            checkbox.addEventListener('change', (e) => {
+                const toggleDot = e.target.nextElementSibling.querySelector('.toggle-dot');
+                if (e.target.checked) {
+                    toggleDot.style.transform = 'translateX(1.5rem) translateY(0.125rem)'; // Tailwind: translate-x-6
+                } else {
+                    toggleDot.style.transform = 'translateX(0.125rem) translateY(0.125rem)'; // Tailwind: translate-x-0.5
+                }
+            });
+             // Initialize toggle state based on 'checked' attribute
+            const toggleDot = checkbox.nextElementSibling.querySelector('.toggle-dot');
+            if (checkbox.checked) {
+                toggleDot.style.transform = 'translateX(1.5rem) translateY(0.125rem)';
+            } else {
+                toggleDot.style.transform = 'translateX(0.125rem) translateY(0.125rem)';
+            }
+        });
+
+        // Initialize
+        function initializeApp() {
+            const userLevelEl = document.getElementById('userLevel');
+            const progressPercentageEl = document.getElementById('progressPercentage');
+            const progressFillEl = document.querySelector('#homeScreen .progress-fill'); // More specific
+
+            if(userLevelEl) userLevelEl.textContent = userLevel;
+            if(progressPercentageEl) progressPercentageEl.textContent = userProgress;
+            if(progressFillEl) progressFillEl.style.width = `${userProgress}%`;
+
+            showHome(); // Show initial screen
+        }
+
+        // Call initializeApp when the DOM is fully loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            try {
+                initializeApp();
+                // Add error handling for buttons
+                const fillBlanksNextButton = document.getElementById('fillBlanksNextBtn');
+                if (fillBlanksNextButton) {
+                    fillBlanksNextButton.addEventListener('click', nextFillBlanksQuestion);
+                }
+                
+                // Initialize settings toggles
+                const toggles = document.querySelectorAll('.switch input[type="checkbox"]');
+                if (toggles) {
+                    toggles.forEach(checkbox => {
+                        checkbox.dispatchEvent(new Event('change'));
+                    });
+                }
+            } catch (error) {
+                console.error('Error initializing app:', error);
+            }
+        });
+
+    </script>
+</body>
+</html>
